@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SISGEFIN – Generador de Contratos</title>
+    <meta name="description" content="Generador inteligente de contratos para PR Business Solutions. Completa los campos y descarga tu contrato al instante.">
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+    <!-- PDF.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script>
+        if (typeof pdfjsLib !== 'undefined') {
+            pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        }
+    </script>
+
+    <link rel="stylesheet" href="style.css">
+    <script src="app.js" defer></script>
+</head>
+<body>
+    <!-- Ambient background blobs -->
+    <div class="bg-blob blob-1"></div>
+    <div class="bg-blob blob-2"></div>
+    <div class="bg-blob blob-3"></div>
+
+    <!-- Header -->
+    <header class="app-header no-print">
+        <div class="header-brand">
+            <div class="header-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                    <polyline points="14 2 14 8 20 8"/>
+                    <line x1="16" y1="13" x2="8" y2="13"/>
+                    <line x1="16" y1="17" x2="8" y2="17"/>
+                    <polyline points="10 9 9 9 8 9"/>
+                </svg>
+            </div>
+            <div>
+                <h1>Generador de Contratos</h1>
+                <p class="header-subtitle">SISGEFIN · PR Business Solutions</p>
+            </div>
+        </div>
+
+        <div class="header-actions">
+            <div id="status-badge" class="status-badge status-pending">
+                <span class="status-dot"></span>
+                <span id="status-text">Campos pendientes</span>
+            </div>
+            <button id="btn-print" class="btn btn-primary">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="6 9 6 2 18 2 18 9"/>
+                    <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
+                    <rect x="6" y="14" width="12" height="8"/>
+                </svg>
+                Imprimir / PDF
+            </button>
+        </div>
+    </header>
+
+    <main class="app-container">
+
+        <!-- ===== LEFT PANEL ===== -->
+        <aside class="panel-left no-print">
+
+            <!-- Tabs -->
+            <div class="tabs">
+                <button class="tab-btn active" data-target="tab-form" id="tab-btn-form">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                    Formulario
+                </button>
+                <button class="tab-btn" data-target="tab-template" id="tab-btn-template">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+                    Plantilla
+                </button>
+            </div>
+
+            <!-- ── TAB: FORM ── -->
+            <div class="tab-content active" id="tab-form">
+
+                <!-- Progress bar -->
+                <div class="progress-section">
+                    <div class="progress-header">
+                        <span class="progress-label">Progreso del formulario</span>
+                        <span id="progress-text" class="progress-count">0 / 0</span>
+                    </div>
+                    <div class="progress-bar-track">
+                        <div id="progress-bar" class="progress-bar-fill"></div>
+                    </div>
+                </div>
+
+                <!-- Upload Cotización -->
+                <div class="upload-zone" id="upload-zone">
+                    <div class="upload-icon">
+                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                            <polyline points="17 8 12 3 7 8"/>
+                            <line x1="12" y1="3" x2="12" y2="15"/>
+                        </svg>
+                    </div>
+                    <p class="upload-title">Adjuntar Cotización</p>
+                    <p class="upload-sub">PDF o imagen · Aparecerá en el contrato</p>
+                    <label for="upload-cotizacion" class="btn btn-upload">Seleccionar archivo</label>
+                    <input type="file" id="upload-cotizacion" accept="image/*,.pdf" style="display:none;">
+                    <p id="upload-filename" class="upload-filename"></p>
+                </div>
+
+                <div class="section-divider">
+                    <span>Datos del contrato</span>
+                </div>
+
+                <!-- Dynamic form fields injected here -->
+                <div id="dynamic-form"></div>
+
+            </div>
+
+            <!-- ── TAB: TEMPLATE ── -->
+            <div class="tab-content" id="tab-template">
+                <div class="info-alert">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                    Edita el HTML de la plantilla. Usa <code>{{Nombre}}</code> para crear campos dinámicos.
+                </div>
+                <div class="form-group">
+                    <label for="template-editor">Código HTML de la plantilla</label>
+                    <textarea id="template-editor" class="code-editor" spellcheck="false"></textarea>
+                </div>
+                <button id="btn-update-template" class="btn btn-secondary">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-3.45"/></svg>
+                    Regenerar formulario
+                </button>
+            </div>
+
+        </aside>
+
+        <!-- ===== RIGHT PANEL ===== -->
+        <section class="panel-right">
+            <div class="preview-toolbar no-print">
+                <span class="preview-label">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                    Vista previa en tiempo real
+                </span>
+                <div class="zoom-controls">
+                    <button id="btn-zoom-out" class="btn-icon" title="Reducir">−</button>
+                    <span id="zoom-label">100%</span>
+                    <button id="btn-zoom-in" class="btn-icon" title="Ampliar">+</button>
+                </div>
+            </div>
+
+            <!-- Scrollable document area -->
+            <div class="document-container">
+                <div class="document-wrapper" id="document-wrapper">
+                    <div id="document-preview" class="document-page"></div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Loading overlay for PDF processing -->
+    <div id="loading-overlay" class="loading-overlay" style="display:none;">
+        <div class="loading-card">
+            <div class="spinner"></div>
+            <p>Procesando PDF…</p>
+        </div>
+    </div>
+
+</body>
+</html>
